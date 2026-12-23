@@ -99,8 +99,38 @@
   var productos = [];
   var categorias = [];
   var catActual = 'Todos', generoActual = 'Todos';
-  var selGenero = document.getElementById('genero');
-  if (selGenero) selGenero.addEventListener('change', function () { filtrar(catActual, selGenero.value); });
+  // Desplegable de género propio (con el estilo de la página).
+  var cajaGenero = document.getElementById('filtro-genero');
+  var btnGenero = document.getElementById('genero-btn');
+  var listaGenero = document.getElementById('genero-lista');
+  var valorGenero = document.getElementById('genero-valor');
+  function abrirGenero() {
+    listaGenero.hidden = false;
+    btnGenero.setAttribute('aria-expanded', 'true');
+    var sel = listaGenero.querySelector('[aria-selected="true"]') || listaGenero.firstElementChild;
+    if (sel) sel.focus();
+  }
+  function cerrarGenero(volverAlBoton) {
+    if (listaGenero.hidden) return;
+    listaGenero.hidden = true;
+    btnGenero.setAttribute('aria-expanded', 'false');
+    if (volverAlBoton) btnGenero.focus();
+  }
+  btnGenero.addEventListener('click', function () { if (listaGenero.hidden) abrirGenero(); else cerrarGenero(true); });
+  btnGenero.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrirGenero(); }
+  });
+  listaGenero.addEventListener('keydown', function (e) {
+    var ops = Array.prototype.slice.call(listaGenero.children);
+    var i = ops.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); ops[Math.min(i + 1, ops.length - 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); ops[Math.max(i - 1, 0)].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); ops[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); ops[ops.length - 1].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) ops[i].click(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { cerrarGenero(e.key === 'Escape'); }
+  });
+  document.addEventListener('click', function (e) { if (!cajaGenero.contains(e.target)) cerrarGenero(false); });
   var railIzq = document.getElementById('rail-izq');
   var railDer = document.getElementById('rail-der');
 
@@ -155,17 +185,24 @@
       chips.appendChild(b);
     });
 
-    // Desplegable de género: solo los géneros que existen en el catálogo.
+    // Desplegable de género: solo los géneros que existen en el catálogo, con su cantidad.
     var hay = GENEROS.filter(function (g) { return productos.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
-    selGenero.parentNode.hidden = !hay.length;
-    selGenero.textContent = '';
+    cajaGenero.hidden = !hay.length;
+    listaGenero.textContent = '';
+    var enCat = catActual === 'Todos' ? productos : productos.filter(function (p) { return p.categoria === catActual; });
     ['Todos'].concat(hay).forEach(function (g) {
-      var o = el('option', null, g === 'Todos' ? 'Todos' : g);
-      o.value = g;
-      selGenero.appendChild(o);
+      var li = el('li', 'g-opcion');
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.setAttribute('aria-selected', String(g === generoActual));
+      li.innerHTML = '<svg class="g-tilde" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      li.appendChild(el('span', 'g-nombre', g));
+      li.appendChild(el('span', 'chip-n', String(delGenero(enCat, g).length)));
+      li.addEventListener('click', function () { cerrarGenero(true); filtrar(catActual, g); });
+      listaGenero.appendChild(li);
     });
-    selGenero.value = generoActual;
-    selGenero.parentNode.classList.toggle('activo', generoActual !== 'Todos');
+    valorGenero.textContent = generoActual;
+    cajaGenero.classList.toggle('activo', generoActual !== 'Todos');
 
     var lista = catActual === 'Todos' ? base : base.filter(function (p) { return p.categoria === catActual; });
     if (lista.length) pintar(gridCat, lista); else mensaje(gridCat, 'No hay productos para este filtro por ahora.');
