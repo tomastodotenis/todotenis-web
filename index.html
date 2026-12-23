@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="filtros.css">
 </head>
 <body>
 
@@ -88,8 +89,15 @@
           <h2>Elegí tu deporte</h2>
         </div>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
-      <p class="muted small" id="conteo"></p>
+      <div class="filtros">
+        <div class="filtro-deportes">
+          <button type="button" class="rail-flecha izq" id="rail-izq" aria-label="Ver deportes anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="rail" id="chips" role="group" aria-label="Filtrar por deporte"></div>
+          <button type="button" class="rail-flecha der" id="rail-der" aria-label="Ver más deportes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="seg" id="generos" role="group" aria-label="Filtrar por género" hidden></div>
+      </div>
+      <p class="muted small conteo" id="conteo" aria-live="polite"></p>
       <div class="grid" id="grid-catalogo"></div>
       <p class="muted small note">El stock y los talles pueden variar. Consultanos por WhatsApp antes de venir al local.</p>
     </div>
