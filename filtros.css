@@ -1,6 +1,6 @@
 /* Filtros del catálogo: fila deslizable de deportes + selector de género */
-.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 10px; }
-.filtro-deportes { position: relative; flex: 1 1 420px; min-width: 0; display: flex; align-items: center; }
+.filtros { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.filtro-deportes { position: relative; width: 100%; min-width: 0; display: flex; align-items: center; }
 .rail { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px 2px; min-width: 0; flex: 1; }
 .rail::-webkit-scrollbar { display: none; }
 .rail .chip { flex: none; display: inline-flex; align-items: center; gap: 7px; scroll-snap-align: start; min-height: 44px; padding: 0 16px 0 12px; }
@@ -11,16 +11,21 @@
 .rail-flecha { position: absolute; top: 50%; z-index: 1; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; border: 1px solid #CFD2CC; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(14, 17, 22, 0.12); }
 .rail-flecha.izq { left: -6px; } .rail-flecha.der { right: -6px; }
 .rail-flecha svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.seg { flex: none; display: inline-flex; background: #E7E8E4; border-radius: 999px; padding: 4px; }
-.seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--gray); cursor: pointer; }
-.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(14, 17, 22, 0.15); }
-.seg button:focus-visible, .rail .chip:focus-visible, .rail-flecha:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.filtro-genero { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border: 1px solid #CFD2CC; border-radius: 999px; background: #fff; }
+.filtro-genero label { font-size: 14px; font-weight: 700; color: var(--ink); }
+.filtro-genero select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--gray); padding: 0 22px 0 0; height: 100%; cursor: pointer; }
+.filtro-genero svg { position: absolute; right: 12px; width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.filtro-genero.activo { background: var(--ink); border-color: var(--ink); }
+.filtro-genero.activo label { color: var(--accent); }
+.filtro-genero.activo select { color: #fff; font-weight: 600; }
+.filtro-genero.activo svg { stroke: #fff; }
+.filtro-genero select option { color: var(--ink); background: #fff; }
+.filtro-genero:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rail .chip:focus-visible, .rail-flecha:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .conteo { margin: 4px 0 20px; }
 @media (max-width: 720px) {
   .filtros { gap: 10px; }
-  .filtro-deportes { flex-basis: 100%; margin: 0 -20px; }
+  .filtro-deportes { width: calc(100% + 40px); margin: 0 -20px; }
   .rail { padding: 4px 20px; scroll-padding-inline: 20px; }
   .rail-flecha { display: none; }
-  .seg { width: 100%; }
-  .seg button { flex: 1; padding: 0 6px; }
 }

@@ -95,7 +95,11 @@
           <div class="rail" id="chips" role="group" aria-label="Filtrar por deporte"></div>
           <button type="button" class="rail-flecha der" id="rail-der" aria-label="Ver más deportes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <div class="seg" id="generos" role="group" aria-label="Filtrar por género" hidden></div>
+        <div class="filtro-genero" hidden>
+          <label for="genero">Género</label>
+          <select id="genero"></select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
       </div>
       <p class="muted small conteo" id="conteo" aria-live="polite"></p>
       <div class="grid" id="grid-catalogo"></div>

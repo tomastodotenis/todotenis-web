@@ -99,7 +99,8 @@
   var productos = [];
   var categorias = [];
   var catActual = 'Todos', generoActual = 'Todos';
-  var segGenero = document.getElementById('generos');
+  var selGenero = document.getElementById('genero');
+  if (selGenero) selGenero.addEventListener('change', function () { filtrar(catActual, selGenero.value); });
   var railIzq = document.getElementById('rail-izq');
   var railDer = document.getElementById('rail-der');
 
@@ -154,21 +155,17 @@
       chips.appendChild(b);
     });
 
-    // Selector de género: solo los géneros que existen en el catálogo.
+    // Desplegable de género: solo los géneros que existen en el catálogo.
     var hay = GENEROS.filter(function (g) { return productos.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
-    segGenero.textContent = '';
-    segGenero.hidden = !hay.length;
+    selGenero.parentNode.hidden = !hay.length;
+    selGenero.textContent = '';
     ['Todos'].concat(hay).forEach(function (g) {
-      var b = el('button', null, g);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(g === generoActual));
-      b.addEventListener('click', function () {
-        filtrar(catActual, g);
-        var activo = segGenero.querySelector('[aria-pressed="true"]');
-        if (activo) activo.focus({ preventScroll: true });
-      });
-      segGenero.appendChild(b);
+      var o = el('option', null, g === 'Todos' ? 'Todos' : g);
+      o.value = g;
+      selGenero.appendChild(o);
     });
+    selGenero.value = generoActual;
+    selGenero.parentNode.classList.toggle('activo', generoActual !== 'Todos');
 
     var lista = catActual === 'Todos' ? base : base.filter(function (p) { return p.categoria === catActual; });
     if (lista.length) pintar(gridCat, lista); else mensaje(gridCat, 'No hay productos para este filtro por ahora.');
@@ -193,13 +190,13 @@
   }
 
   // Hombre / Mujer / Niños: se deduce del nombre de la carpeta del producto.
-  // Los unisex aparecen tanto en Hombre como en Mujer.
-  var GENEROS = ['Hombre', 'Mujer', 'Niños'];
+  // Los unisex aparecen en Hombre, en Mujer y en Unisex.
+  var GENEROS = ['Hombre', 'Mujer', 'Unisex', 'Niños'];
   function generosDe(p) {
     var n = ' ' + p.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
     var tiene = function (palabras) { return palabras.some(function (w) { return n.indexOf(' ' + w + ' ') >= 0; }); };
     if (tiene(['kids', 'junior', 'jr', 'youth', 'infantil', 'nino', 'nina', 'ninos', 'ninas', 'nene', 'nena'])) return ['Niños'];
-    if (tiene(['unisex'])) return ['Hombre', 'Mujer'];
+    if (tiene(['unisex'])) return ['Hombre', 'Mujer', 'Unisex'];
     if (tiene(['mujer', 'dama', 'lady', 'fem'])) return ['Mujer'];
     if (tiene(['hombre'])) return ['Hombre'];
     return [];
