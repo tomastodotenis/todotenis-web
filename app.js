@@ -89,11 +89,50 @@
     });
     filtrar('Todos');
   }
-  function filtrar(cat) {
-    var lista = cat === 'Todos' ? productos : productos.filter(function (p) { return p.categoria === cat; });
+  var chipsGenero = el('div', 'chips');
+  chipsGenero.setAttribute('role', 'group');
+  chipsGenero.setAttribute('aria-label', 'Filtrar por hombre, mujer o niños');
+  chips.parentNode.insertBefore(chipsGenero, chips.nextSibling);
+  var catActual = 'Todos', generoActual = 'Todos';
+
+  function filtrar(cat, genero) {
+    catActual = cat;
+    generoActual = genero || generoActual;
+    var enCat = cat === 'Todos' ? productos : productos.filter(function (p) { return p.categoria === cat; });
+    var hay = GENEROS.filter(function (g) { return enCat.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
+    if (hay.indexOf(generoActual) < 0) generoActual = 'Todos';
+
+    chipsGenero.textContent = '';
+    chipsGenero.hidden = !hay.length;
+    ['Todos'].concat(hay).forEach(function (g) {
+      var b = el('button', 'chip', g);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(g === generoActual));
+      b.addEventListener('click', function () {
+        filtrar(catActual, g);
+        var activo = chipsGenero.querySelector('[aria-pressed="true"]');
+        if (activo) activo.focus({ preventScroll: true });
+      });
+      chipsGenero.appendChild(b);
+    });
+
+    var lista = generoActual === 'Todos' ? enCat : enCat.filter(function (p) { return generosDe(p).indexOf(generoActual) >= 0; });
     if (lista.length) pintar(gridCat, lista); else mensaje(gridCat, 'No hay productos en esta categoría por ahora.');
     conteo.textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos');
     Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', String(c.dataset.cat === cat)); });
+  }
+
+  // Hombre / Mujer / Niños: se deduce del nombre de la carpeta del producto.
+  // Los unisex aparecen tanto en Hombre como en Mujer.
+  var GENEROS = ['Hombre', 'Mujer', 'Niños'];
+  function generosDe(p) {
+    var n = ' ' + p.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+    var tiene = function (palabras) { return palabras.some(function (w) { return n.indexOf(' ' + w + ' ') >= 0; }); };
+    if (tiene(['kids', 'junior', 'jr', 'youth', 'infantil', 'nino', 'nina', 'ninos', 'ninas', 'nene', 'nena'])) return ['Niños'];
+    if (tiene(['unisex'])) return ['Hombre', 'Mujer'];
+    if (tiene(['mujer', 'dama', 'lady', 'fem'])) return ['Mujer'];
+    if (tiene(['hombre'])) return ['Hombre'];
+    return [];
   }
 
   function catalogoEjemplo() {
