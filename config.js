@@ -5,7 +5,7 @@
   Mientras esté vacía, la web muestra los productos de ejemplo.
 */
 window.CONFIG = {
-  CATALOGO_URL: '',
+  CATALOGO_URL: 'https://script.google.com/macros/s/AKfycbzEj5uiDyGzdvGeWKCEM8PxMzkWeyw7L_UrUSy5gAgH__0HKDuiOsnOHE4cMXWeyqqckg/exec',
   WHATSAPP: '5492915088585',
   MAX_NOVEDADES: 8
 };
