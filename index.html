@@ -30,6 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 <link rel="stylesheet" href="filtros.css">
+<link rel="stylesheet" href="hero.css">
 </head>
 <body>
 
@@ -69,7 +70,17 @@
           <a class="btn btn-ghost btn-lg" href="#visitanos">Cómo llegar</a>
         </div>
       </div>
-      <img class="hero-img" src="img/portada.jpg" alt="Zapatillas de tenis On en una cancha de polvo de ladrillo" width="1024" height="768">
+      <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carrusel" aria-label="Fotos destacadas">
+        <img class="hero-slide activa" src="img/portada.jpg" alt="Zapatillas de tenis On en una cancha de polvo de ladrillo" width="1024" height="768">
+        <button type="button" class="hero-caption" id="hero-caption" hidden></button>
+        <div class="hero-controles">
+          <div class="hero-dots" id="hero-dots" role="group" aria-label="Elegir foto"></div>
+          <button type="button" class="hero-pausa" id="hero-pausa" aria-label="Pausar fotos" hidden>
+            <svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
