@@ -1,0 +1,16 @@
+{
+  "name": "Todo Tenis & Running",
+  "short_name": "Todo Tenis",
+  "description": "Zapatillas, indumentaria y accesorios para todos los deportes. General Paz 172, Bahía Blanca.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0E1116",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "img/iconos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
