@@ -98,41 +98,90 @@
   // ---------- Catálogo ----------
   var productos = [];
   var categorias = [];
-  var catActual = 'Todos', generoActual = 'Todos';
-  // Desplegable de género propio (con el estilo de la página).
-  var cajaGenero = document.getElementById('filtro-genero');
-  var btnGenero = document.getElementById('genero-btn');
-  var listaGenero = document.getElementById('genero-lista');
-  var valorGenero = document.getElementById('genero-valor');
-  function abrirGenero() {
-    listaGenero.hidden = false;
-    btnGenero.setAttribute('aria-expanded', 'true');
-    var sel = listaGenero.querySelector('[aria-selected="true"]') || listaGenero.firstElementChild;
-    if (sel) sel.focus();
+  var catActual = 'Todos', generoActual = 'Todos', marcaActual = 'Todas';
+
+  // Desplegables propios (Género y Marca), con el estilo de la página.
+  var TILDE = '<svg class="g-tilde" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var desplegables = [];
+  function crearDesplegable(id) {
+    var d = {
+      caja: document.getElementById('filtro-' + id),
+      btn: document.getElementById(id + '-btn'),
+      lista: document.getElementById(id + '-lista'),
+      valor: document.getElementById(id + '-valor')
+    };
+    d.abrir = function () {
+      desplegables.forEach(function (o) { if (o !== d) o.cerrar(false); });
+      d.lista.hidden = false;
+      d.btn.setAttribute('aria-expanded', 'true');
+      var sel = d.lista.querySelector('[aria-selected="true"]') || d.lista.firstElementChild;
+      if (sel) sel.focus();
+    };
+    d.cerrar = function (volverAlBoton) {
+      if (d.lista.hidden) return;
+      d.lista.hidden = true;
+      d.btn.setAttribute('aria-expanded', 'false');
+      if (volverAlBoton) d.btn.focus();
+    };
+    d.llenar = function (opciones, actual, alElegir) {
+      // opciones: [[valor, texto, cantidad], ...]
+      d.lista.textContent = '';
+      opciones.forEach(function (o) {
+        var li = el('li', 'g-opcion');
+        li.setAttribute('role', 'option');
+        li.tabIndex = -1;
+        li.setAttribute('aria-selected', String(o[0] === actual));
+        li.innerHTML = TILDE;
+        li.appendChild(el('span', 'g-nombre', o[1]));
+        li.appendChild(el('span', 'chip-n', String(o[2])));
+        li.addEventListener('click', function () { d.cerrar(true); alElegir(o[0]); });
+        d.lista.appendChild(li);
+      });
+      var elegida = opciones.filter(function (o) { return o[0] === actual; })[0];
+      d.valor.textContent = elegida ? elegida[1] : actual;
+    };
+    d.btn.addEventListener('click', function () { if (d.lista.hidden) d.abrir(); else d.cerrar(true); });
+    d.btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); d.abrir(); }
+    });
+    d.lista.addEventListener('keydown', function (e) {
+      var ops = Array.prototype.slice.call(d.lista.children);
+      var i = ops.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); ops[Math.min(i + 1, ops.length - 1)].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); ops[Math.max(i - 1, 0)].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); ops[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); ops[ops.length - 1].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) ops[i].click(); }
+      else if (e.key === 'Escape' || e.key === 'Tab') { d.cerrar(e.key === 'Escape'); }
+    });
+    desplegables.push(d);
+    return d;
   }
-  function cerrarGenero(volverAlBoton) {
-    if (listaGenero.hidden) return;
-    listaGenero.hidden = true;
-    btnGenero.setAttribute('aria-expanded', 'false');
-    if (volverAlBoton) btnGenero.focus();
-  }
-  btnGenero.addEventListener('click', function () { if (listaGenero.hidden) abrirGenero(); else cerrarGenero(true); });
-  btnGenero.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrirGenero(); }
+  var ddGenero = crearDesplegable('genero');
+  var ddMarca = crearDesplegable('marca');
+  document.addEventListener('click', function (e) {
+    desplegables.forEach(function (d) { if (!d.caja.contains(e.target)) d.cerrar(false); });
   });
-  listaGenero.addEventListener('keydown', function (e) {
-    var ops = Array.prototype.slice.call(listaGenero.children);
-    var i = ops.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown') { e.preventDefault(); ops[Math.min(i + 1, ops.length - 1)].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); ops[Math.max(i - 1, 0)].focus(); }
-    else if (e.key === 'Home') { e.preventDefault(); ops[0].focus(); }
-    else if (e.key === 'End') { e.preventDefault(); ops[ops.length - 1].focus(); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) ops[i].click(); }
-    else if (e.key === 'Escape' || e.key === 'Tab') { cerrarGenero(e.key === 'Escape'); }
-  });
-  document.addEventListener('click', function (e) { if (!cajaGenero.contains(e.target)) cerrarGenero(false); });
   var railIzq = document.getElementById('rail-izq');
   var railDer = document.getElementById('rail-der');
+
+  // Marca: la que manda el script; si no vino, se busca en el nombre con esta lista.
+  var MARCAS_EXTRA = ['New Balance', 'Under Armour', 'Hi-Tec', 'Skechers', 'Adidas', 'Nike', 'Puma', 'Asics', 'Mizuno', 'Saucony',
+    'Brooks', 'Hoka', 'Joma', 'Fila', 'Topper', 'Reebok', 'Diadora', 'Kappa', 'Lotto', 'Umbro', 'Penalty', 'Converse', 'Vans',
+    'Salomon', 'Merrell', 'Columbia', 'Head', 'Wilson', 'Babolat', 'Yonex', 'Prince', 'Dunlop', 'Bullpadel', 'Siux', 'Nox',
+    'Vlack', 'Arena', 'Speedo', 'Stanley', 'Crocs', 'Havaianas', 'Ipanema', 'Rider', 'Montagne', 'Olympikus', 'Fiction'];
+  function marcaDe(p) {
+    if (p._marca !== undefined) return p._marca;
+    var m = p.marca || '';
+    if (!m) {
+      var n = ' ' + clave(p.nombre).replace(/[^a-z0-9]+/g, ' ') + ' ';
+      for (var i = 0; i < MARCAS_EXTRA.length && !m; i++) {
+        if (n.indexOf(' ' + clave(MARCAS_EXTRA[i]).replace(/[^a-z0-9]+/g, ' ') + ' ') >= 0) m = MARCAS_EXTRA[i];
+      }
+    }
+    p._marca = m;
+    return m;
+  }
 
   function mostrarCatalogo(lista, cats) {
     productos = lista;
@@ -152,23 +201,32 @@
       var ix = ORDEN_CATEGORIAS.indexOf(clave(x)), iy = ORDEN_CATEGORIAS.indexOf(clave(y));
       return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
     });
-    filtrar('Todos', 'Todos');
+    filtrar('Todos', 'Todos', 'Todas');
   }
 
   function delGenero(lista, g) {
     return g === 'Todos' ? lista : lista.filter(function (p) { return generosDe(p).indexOf(g) >= 0; });
   }
+  function deMarca(lista, m) {
+    return m === 'Todas' ? lista : lista.filter(function (p) { return marcaDe(p) === m; });
+  }
+  function deCat(lista, c) {
+    return c === 'Todos' ? lista : lista.filter(function (p) { return p.categoria === c; });
+  }
 
-  function filtrar(cat, genero) {
+  function filtrar(cat, genero, marca) {
     if (genero) generoActual = genero;
+    if (marca) marcaActual = marca;
     catActual = cat;
-    var base = delGenero(productos, generoActual);
-    if (catActual !== 'Todos' && !base.some(function (p) { return p.categoria === catActual; })) catActual = 'Todos';
+    // Si una combinación deja todo vacío, se aflojan los filtros en este orden: marca, deporte.
+    if (marcaActual !== 'Todas' && !deMarca(delGenero(deCat(productos, catActual), generoActual), marcaActual).length) marcaActual = 'Todas';
+    var base = deMarca(delGenero(productos, generoActual), marcaActual);
+    if (catActual !== 'Todos' && !deCat(base, catActual).length) catActual = 'Todos';
 
-    // Chips de deporte: solo los que tienen productos para el género elegido, con su cantidad.
+    // Chips de deporte: solo los que tienen productos para el género y la marca elegidos.
     chips.textContent = '';
     [['Todos', base.length]].concat(categorias.map(function (c) {
-      return [c, base.filter(function (p) { return p.categoria === c; }).length];
+      return [c, deCat(base, c).length];
     })).forEach(function (par) {
       var c = par[0], n = par[1];
       if (c !== 'Todos' && !n) return;
@@ -186,29 +244,29 @@
       chips.appendChild(b);
     });
 
-    // Desplegable de género: solo los géneros que existen en el catálogo, con su cantidad.
-    var hay = GENEROS.filter(function (g) { return productos.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
-    cajaGenero.hidden = !hay.length;
-    listaGenero.textContent = '';
-    var enCat = catActual === 'Todos' ? productos : productos.filter(function (p) { return p.categoria === catActual; });
-    ['Todos'].concat(hay).forEach(function (g) {
-      var li = el('li', 'g-opcion');
-      li.setAttribute('role', 'option');
-      li.tabIndex = -1;
-      li.setAttribute('aria-selected', String(g === generoActual));
-      li.innerHTML = '<svg class="g-tilde" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      li.appendChild(el('span', 'g-nombre', g));
-      li.appendChild(el('span', 'chip-n', String(delGenero(enCat, g).length)));
-      li.addEventListener('click', function () { cerrarGenero(true); filtrar(catActual, g); });
-      listaGenero.appendChild(li);
-    });
-    valorGenero.textContent = generoActual;
-    cajaGenero.classList.toggle('activo', generoActual !== 'Todos');
+    // Género: los que existen en el catálogo, con su cantidad en el deporte y la marca elegidos.
+    var enCatMarca = deMarca(deCat(productos, catActual), marcaActual);
+    var hayG = GENEROS.filter(function (g) { return productos.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
+    ddGenero.caja.hidden = !hayG.length;
+    ddGenero.llenar(['Todos'].concat(hayG).map(function (g) { return [g, g, delGenero(enCatMarca, g).length]; }),
+      generoActual, function (g) { filtrar(catActual, g); });
+    ddGenero.caja.classList.toggle('activo', generoActual !== 'Todos');
 
-    var lista = catActual === 'Todos' ? base : base.filter(function (p) { return p.categoria === catActual; });
+    // Marca: solo las marcas que hay en el deporte y el género elegidos, con su cantidad.
+    var enCatGen = delGenero(deCat(productos, catActual), generoActual);
+    var cuenta = {};
+    enCatGen.forEach(function (p) { var m = marcaDe(p); if (m) cuenta[m] = (cuenta[m] || 0) + 1; });
+    var marcas = Object.keys(cuenta).sort(function (x, y) { return x.localeCompare(y, 'es'); });
+    ddMarca.caja.hidden = marcas.length < 2 && marcaActual === 'Todas';
+    ddMarca.llenar([['Todas', 'Todas', enCatGen.length]].concat(marcas.map(function (m) { return [m, m, cuenta[m]]; })),
+      marcaActual, function (m) { filtrar(catActual, null, m); });
+    ddMarca.caja.classList.toggle('activo', marcaActual !== 'Todas');
+
+    var lista = deCat(base, catActual);
     if (lista.length) pintar(gridCat, lista); else mensaje(gridCat, 'No hay productos para este filtro por ahora.');
     var que = [catActual === 'Todos' ? 'Todo el catálogo' : nombreLindo(catActual)];
     if (generoActual !== 'Todos') que.push(generoActual);
+    if (marcaActual !== 'Todas') que.push(marcaActual);
     conteo.textContent = que.join(' · ') + ' — ' + lista.length + (lista.length === 1 ? ' producto' : ' productos');
     actualizarFlechas();
   }

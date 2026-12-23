@@ -120,13 +120,23 @@
           <div class="rail" id="chips" role="group" aria-label="Filtrar por deporte"></div>
           <button type="button" class="rail-flecha der" id="rail-der" aria-label="Ver más deportes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <div class="filtro-genero" id="filtro-genero" hidden>
-          <button type="button" class="genero-btn" id="genero-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="genero-lista">
-            <span class="g-label">Género</span>
-            <span class="g-valor" id="genero-valor">Todos</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <ul class="genero-lista" id="genero-lista" role="listbox" aria-label="Género" tabindex="-1" hidden></ul>
+        <div class="filtro-fila">
+          <div class="filtro-genero" id="filtro-genero" hidden>
+            <button type="button" class="genero-btn" id="genero-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="genero-lista">
+              <span class="g-label">Género</span>
+              <span class="g-valor" id="genero-valor">Todos</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="genero-lista" id="genero-lista" role="listbox" aria-label="Género" tabindex="-1" hidden></ul>
+          </div>
+          <div class="filtro-genero" id="filtro-marca" hidden>
+            <button type="button" class="genero-btn" id="marca-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="marca-lista">
+              <span class="g-label">Marca</span>
+              <span class="g-valor" id="marca-valor">Todas</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="genero-lista" id="marca-lista" role="listbox" aria-label="Marca" tabindex="-1" hidden></ul>
+          </div>
         </div>
       </div>
       <p class="muted small conteo" id="conteo" aria-live="polite"></p>
