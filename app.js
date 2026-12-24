@@ -33,6 +33,29 @@
   }
   var reels = window.REELS || [];
 
+  // ---------- Métricas (Google Analytics 4) ----------
+  // Se activa solo si config.js tiene GA_ID (empieza con "G-").
+  var GA_ID = String(CFG.GA_ID || '').trim();
+  if (/^G-[A-Z0-9]+$/i.test(GA_ID)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    document.head.appendChild(ga);
+  }
+  function medir(evento, datos) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', evento, datos || {}); } catch (e) { /* las métricas nunca rompen la web */ }
+  }
+  function datosProducto(p) {
+    return { producto: p.nombre, marca: marcaDe(p) || '(sin marca)', categoria: nombreLindo(p.categoria) || '(sin categoría)' };
+  }
+  function itemGA(p) {
+    return { item_id: p.nombre, item_name: p.nombre, item_brand: marcaDe(p) || '(sin marca)', item_category: nombreLindo(p.categoria) || '(sin categoría)' };
+  }
+
   var gridNov = document.getElementById('grid-novedades');
   var gridCat = document.getElementById('grid-catalogo');
   var chips = document.getElementById('chips');
@@ -65,7 +88,7 @@
     return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
   }
 
-  function tarjeta(p) {
+  function tarjeta(p, origen) {
     var b = el('button', 'card');
     b.type = 'button';
     b.setAttribute('aria-label', 'Ver ' + p.nombre);
@@ -81,12 +104,13 @@
     body.appendChild(el('span', 'card-precio', 'Consultá precio'));
     body.appendChild(el('span', 'card-cta', 'Ver fotos y consultar'));
     b.appendChild(caja); b.appendChild(body);
-    b.addEventListener('click', function () { abrirFicha(p); });
+    b.addEventListener('click', function () { abrirFicha(p, origen); });
     return b;
   }
   function pintar(contenedor, lista) {
+    var origen = contenedor === gridNov ? 'novedades' : 'catalogo';
     contenedor.textContent = '';
-    lista.forEach(function (p) { contenedor.appendChild(tarjeta(p)); });
+    lista.forEach(function (p) { contenedor.appendChild(tarjeta(p, origen)); });
   }
   function mensaje(contenedor, texto) {
     contenedor.textContent = '';
@@ -237,6 +261,7 @@
       b.appendChild(el('span', null, c === 'Todos' ? 'Todos' : nombreLindo(c)));
       b.appendChild(el('span', 'chip-n', String(n)));
       b.addEventListener('click', function () {
+        medir('filtro', { tipo: 'deporte', valor: c === 'Todos' ? 'Todos' : nombreLindo(c) });
         filtrar(c);
         var activo = chips.querySelector('[aria-pressed="true"]');
         if (activo) { activo.focus({ preventScroll: true }); activo.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -249,7 +274,7 @@
     var hayG = GENEROS.filter(function (g) { return productos.some(function (p) { return generosDe(p).indexOf(g) >= 0; }); });
     ddGenero.caja.hidden = !hayG.length;
     ddGenero.llenar(['Todos'].concat(hayG).map(function (g) { return [g, g, delGenero(enCatMarca, g).length]; }),
-      generoActual, function (g) { filtrar(catActual, g); });
+      generoActual, function (g) { medir('filtro', { tipo: 'genero', valor: g }); filtrar(catActual, g); });
     ddGenero.caja.classList.toggle('activo', generoActual !== 'Todos');
 
     // Marca: solo las marcas que hay en el deporte y el género elegidos, con su cantidad.
@@ -259,7 +284,7 @@
     var marcas = Object.keys(cuenta).sort(function (x, y) { return x.localeCompare(y, 'es'); });
     ddMarca.caja.hidden = marcas.length < 2 && marcaActual === 'Todas';
     ddMarca.llenar([['Todas', 'Todas', enCatGen.length]].concat(marcas.map(function (m) { return [m, m, cuenta[m]]; })),
-      marcaActual, function (m) { filtrar(catActual, null, m); });
+      marcaActual, function (m) { medir('filtro', { tipo: 'marca', valor: m }); filtrar(catActual, null, m); });
     ddMarca.caja.classList.toggle('activo', marcaActual !== 'Todas');
 
     var lista = deCat(base, catActual);
@@ -400,7 +425,7 @@
   }
   heroCaption && heroCaption.addEventListener('click', function () {
     var s = heroSlides[heroIdx];
-    if (s && s.p) abrirFicha(s.p);
+    if (s && s.p) abrirFicha(s.p, 'portada');
   });
   function arrancar() {
     clearInterval(heroTimer);
@@ -440,8 +465,11 @@
     fCont.textContent = (idx + 1) + ' / ' + total;
     Array.prototype.forEach.call(fMinis.children, function (m, i) { m.setAttribute('aria-current', String(i === idx)); });
   }
-  function abrirFicha(p) {
+  function abrirFicha(p, origen) {
     actualP = p;
+    var d = datosProducto(p); d.origen = origen || 'otro';
+    medir('ver_producto', d);
+    medir('view_item', { items: [itemGA(p)] });
     document.getElementById('ficha-marca').textContent = [p.marca, p.categoria].filter(Boolean).join(' · ');
     document.getElementById('ficha-nombre').textContent = p.nombre;
     document.getElementById('ficha-precio').textContent = 'Consultá precio';
@@ -502,6 +530,32 @@
     box.appendChild(t); box.appendChild(b);
     reelsGrid.appendChild(box);
   }
+
+  // ---------- Métricas de clics: WhatsApp, llamadas, Mercado Libre, redes y mapa ----------
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('wa.me/') >= 0) {
+      var linea = href.indexOf(WHATSAPP) >= 0 ? 'ventas' : 'posventa_mercadolibre';
+      var origen = a.id === 'ficha-wa' ? 'ficha_producto'
+        : a.classList.contains('wa-float') ? 'boton_flotante'
+        : a.classList.contains('header-cta') ? 'encabezado'
+        : a.closest('#contacto') ? 'contacto' : 'otro';
+      var d = (a.id === 'ficha-wa' && actualP) ? datosProducto(actualP) : { producto: '(consulta general)', marca: '(ninguna)', categoria: '(ninguna)' };
+      d.origen = origen; d.linea = linea;
+      medir('consulta_whatsapp', d);
+      if (a.id === 'ficha-wa' && actualP) medir('add_to_cart', { items: [itemGA(actualP)] });
+    } else if (href.indexOf('tel:') === 0) {
+      medir('llamada', { origen: a.closest('#contacto') ? 'contacto' : 'otro' });
+    } else if (href.indexOf('mercadolibre.com') >= 0) {
+      medir('ir_mercadolibre', { origen: a.closest('#contacto') ? 'contacto' : 'banda_compra_online' });
+    } else if (href.indexOf('instagram.com') >= 0 || href.indexOf('facebook.com') >= 0) {
+      medir('red_social', { red: href.indexOf('instagram') >= 0 ? 'instagram' : 'facebook' });
+    } else if (href.indexOf('google.com/maps') >= 0) {
+      medir('como_llegar', {});
+    }
+  }, true);
 
   document.getElementById('anio').textContent = new Date().getFullYear();
   cargar();
