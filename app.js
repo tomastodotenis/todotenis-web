@@ -340,7 +340,7 @@
       .then(function (d) {
         var lista = (d.productos || []).filter(function (p) { return p && p.fotos && p.fotos.length; }).map(function (p) {
           return { nombre: String(p.nombre || ''), marca: String(p.marca || ''), categoria: String(p.categoria || ''),
-            nuevo: !!p.nuevo, fotos: p.fotos.map(String) };
+            nuevo: !!p.nuevo, fotos: p.fotos.map(String), descripcion: String(p.descripcion || '') };
         });
         mostrarCatalogo(lista, (d.categorias || []).map(String));
       })
@@ -474,6 +474,8 @@
     document.getElementById('ficha-nombre').textContent = p.nombre;
     document.getElementById('ficha-precio').textContent = 'Consultá precio';
     document.getElementById('ficha-nuevo').hidden = !p.nuevo;
+    var fDesc = document.getElementById('ficha-desc');
+    if (fDesc) { fDesc.textContent = p.descripcion || ''; fDesc.hidden = !p.descripcion; }
     document.getElementById('ficha-wa').href = linkWhatsApp(p);
     document.getElementById('ficha-ml').hidden = true;
     fMinis.textContent = '';

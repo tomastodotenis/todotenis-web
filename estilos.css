@@ -151,6 +151,7 @@ dialog::backdrop { background: rgba(14, 17, 22, 0.6); }
 .ficha-marca { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gray); }
 .ficha-info h3 { font-size: 28px; padding-right: 40px; }
 .ficha-precio { margin: 0; font-size: 22px; font-weight: 700; }
+.ficha-desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--gray, #4A4F57); white-space: pre-line; }
 
 @media (max-width: 720px) {
   .header-in { flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; padding-bottom: 6px; min-height: 0; }
