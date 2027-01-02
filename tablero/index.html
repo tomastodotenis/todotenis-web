@@ -231,6 +231,12 @@
       </div>
     </div>
     <div class="card">
+      <h2>Género de los productos que miran</h2>
+      <p class="sub">Según el nombre del producto (Hombre, Mujer, Unisex, Niños). Es el género del producto, no el de quien lo mira: alguien puede estar buscando un regalo.</p>
+      <p class="sub" id="genero-resumen"></p>
+      <div class="chart-box"><canvas id="ch-generos"></canvas></div>
+    </div>
+    <div class="card">
       <h2>Cuándo entran</h2>
       <p class="sub">Visitas por día y franja horaria (hora de Argentina). Más amarillo, más visitas.</p>
       <div class="heat" id="heat"></div>
@@ -501,6 +507,28 @@
     tabla('t-ciudades', [{ t: 'Ciudad' }, { t: 'Provincia' }, { t: 'Personas', n: 1 }, { t: 'Visitas', n: 1 }, { t: 'Consultas', n: 1 }],
       ciudades.slice(0, 20).map(function (x) { return [x.ciudad, x.provincia, x.usuarios, x.sesiones, x.consultas]; }), 'Todavía no hay visitas en este período.');
     dona('ch-canales', ordenar(agrupar(can, function (x) { return NOMBRES_CANAL[x.canal] || x.canal; }, ['sesiones']), 'sesiones'), 'sesiones');
+    var ORDEN_GENERO = ['Mujer', 'Hombre', 'Unisex', 'Niños', 'Sin género'];
+    function generoDe(nombre) {
+      var s = String(nombre).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/\b(ninos?|ninas?|kids?|junior|infantil|jr)\b/.test(s)) return 'Niños';
+      if (/\bunisex\b/.test(s)) return 'Unisex';
+      if (/\b(mujer|mujeres|dama)\b/.test(s)) return 'Mujer';
+      if (/\b(hombre|caballero)\b/.test(s)) return 'Hombre';
+      return 'Sin género';
+    }
+    var generos = agrupar(prod, function (x) { return generoDe(x.producto); }, ['vistas', 'consultas'])
+      .sort(function (a, b) { return ORDEN_GENERO.indexOf(a.nombre) - ORDEN_GENERO.indexOf(b.nombre); });
+    barrasH('ch-generos', generos, [{ campo: 'vistas', nombre: 'Vistas', color: COL.ink }, { campo: 'consultas', nombre: 'Consultas', color: COL.wa }], 5);
+    var conGenero = generos.filter(function (x) { return x.nombre === 'Mujer' || x.nombre === 'Hombre'; });
+    var totVH = sumar(conGenero, 'vistas');
+    var resumenG = $('genero-resumen');
+    resumenG.textContent = '';
+    if (totVH > 0) {
+      var muj = conGenero.filter(function (x) { return x.nombre === 'Mujer'; })[0];
+      var pm = Math.round((muj ? muj.vistas : 0) / totVH * 100);
+      resumenG.appendChild(el('b', 'Entre productos de hombre y de mujer: '));
+      resumenG.appendChild(document.createTextNode(pm + '% de las vistas son de mujer y ' + (100 - pm) + '% de hombre.'));
+    }
     dona('ch-dispositivos', ordenar(agrupar(can, function (x) { return NOMBRES_DISP[x.dispositivo] || x.dispositivo; }, ['sesiones']), 'sesiones'), 'sesiones');
 
     function franja(h) { h = Number(h); return h < 8 ? FRANJAS[0] : h < 12 ? FRANJAS[1] : h < 16 ? FRANJAS[2] : h < 20 ? FRANJAS[3] : FRANJAS[4]; }

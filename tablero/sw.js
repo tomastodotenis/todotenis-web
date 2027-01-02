@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido. Los datos siempre se piden en vivo.
-const CACHE = 'tablero-tt-v1';
+const CACHE = 'tablero-tt-v2';
 const ARCHIVOS = ['./', 'index.html', 'chart.umd.js', 'config.js', 'manifest.webmanifest', '../img/logo.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
